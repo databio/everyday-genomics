@@ -40,6 +40,17 @@
         const cum = m.kind === "cumulative";
         const data = {url, format: {type: "csv", parse: {value: "number"}}};
         const x = {field: "date", type: "temporal", title: null};
+        if (m.kind === "level") {  // a measured value (e.g. a price): one line, log scale
+          b.remove();
+          vegaEmbed("#" + a.id, {
+            $schema: "https://vega.github.io/schema/vega-lite/v5.json",
+            data, width: 380, height: 180, title: m.unit + " (log scale)",
+            mark: {type: "line", color: "#1f4e8c", point: {size: 12, color: "#1f4e8c"}},
+            encoding: {x, y: {field: "value", type: "quantitative", title: null, scale: {type: "log"}},
+                       tooltip: [{field: "date", type: "temporal", format: "%Y-%m"}, {field: "value"}]}
+          }, {actions: false});
+          continue;
+        }
         // cumulative-kind metrics store a running total; derive the monthly increment
         const monthlyTf = cum ? [{window: [{op: "lag", field: "value", as: "prev"}], sort: [{field: "date"}]},
                                  {calculate: "datum.prev == null ? datum.value : max(0, datum.value - datum.prev)", as: "inc"}] : [];

@@ -25,6 +25,10 @@ jobs:
         env:
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
         run: python3 scripts/update_sra.py
+      - name: Update SRA size
+        run: python3 scripts/update_sra_size.py
+      - name: Update NHGRI sequencing cost
+        run: python3 scripts/update_sequencing_cost.py
       - name: Update ClinicalTrials.gov counts
         run: python3 scripts/update_clinicaltrials.py
       - name: Update FDA gene therapy products

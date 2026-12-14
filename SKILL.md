@@ -26,6 +26,8 @@ Metric names (list is authoritative in `config.json`):
 - `pubmed_genomics`, `pubmed_crispr`, `pubmed_genetic_testing`: papers added to PubMed per month (Entrez date)
 - `trials_gene_therapy`, `trials_crispr`, `trials_genetic`: studies first posted on ClinicalTrials.gov per month
 - `sra_experiments`: experiments made public in NCBI SRA per month
+- `sra_bases`, `sra_bytes` (cumulative): total bases and bytes stored in NCBI SRA (source ends 2024-02)
+- `sequencing_cost_per_genome`, `sequencing_cost_per_mb` (level): NHGRI cost to sequence a human genome / a megabase, US dollars (source ends 2022-05)
 - `fda_gene_therapies` (cumulative): FDA-approved cellular and gene therapy products
 - `fda_companion_diagnostics` (cumulative): FDA-approved companion diagnostic indications
 - `clinvar_variants` (cumulative): variant records in ClinVar
@@ -37,6 +39,9 @@ Metric kinds (`config.json` `metrics.<name>.kind`):
   The last row is the current, partial month; drop it before plotting.
 - `cumulative`: `value` is already the running total as of that month (e.g.
   approved products to date); diff for monthly increments. Do not sum.
+- `level`: `value` is a measurement at that date (a price). Rows exist only
+  for months the source reports. Plot as a line, usually on a log scale; do
+  not sum or diff.
 
 ## Get the numbers
 

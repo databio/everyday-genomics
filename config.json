@@ -70,6 +70,34 @@
       "query": "",
       "unit": "cumulative variants",
       "kind": "cumulative"
+    },
+    "sra_bases": {
+      "source": "sra_size",
+      "column": "bases",
+      "title": "Bases stored in NCBI SRA",
+      "unit": "cumulative bases",
+      "kind": "cumulative"
+    },
+    "sra_bytes": {
+      "source": "sra_size",
+      "column": "bytes",
+      "title": "Bytes stored in NCBI SRA",
+      "unit": "cumulative bytes",
+      "kind": "cumulative"
+    },
+    "sequencing_cost_per_genome": {
+      "source": "nhgri_cost",
+      "column": "Cost per Genome",
+      "title": "Cost to sequence a human genome (NHGRI)",
+      "unit": "US dollars per genome",
+      "kind": "level"
+    },
+    "sequencing_cost_per_mb": {
+      "source": "nhgri_cost",
+      "column": "Cost per Mb",
+      "title": "Cost to sequence a megabase of DNA (NHGRI)",
+      "unit": "US dollars per megabase",
+      "kind": "level"
     }
   }
 }

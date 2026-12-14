@@ -22,6 +22,8 @@ repo. See `docs/future-sources.md` for what qualifies.
 | `pubmed_genomics`, `pubmed_crispr`, `pubmed_genetic_testing` | PubMed E-utilities, papers by month added to PubMed (Entrez date) | `scripts/update_pubmed.py` |
 | `trials_gene_therapy`, `trials_crispr`, `trials_genetic` | ClinicalTrials.gov API v2, studies by first-post month | `scripts/update_clinicaltrials.py` |
 | `sra_experiments` | NCBI SRA E-utilities, experiments by publication month | `scripts/update_sra.py` |
+| `sra_bases`, `sra_bytes` (cumulative) | NCBI SRA growth CSV, total bases and bytes stored (last total of each month) | `scripts/update_sra_size.py` |
+| `sequencing_cost_per_genome`, `sequencing_cost_per_mb` (level) | NHGRI DNA sequencing cost spreadsheet | `scripts/update_sequencing_cost.py` |
 | `fda_gene_therapies` (cumulative) | FDA CBER approved cellular & gene therapy list, dated from each product page; cord-blood products excluded | `scripts/update_fda_gene_therapies.py` |
 | `fda_companion_diagnostics` (cumulative) | FDA companion diagnostics list, by approval date | `scripts/update_fda_companion_diagnostics.py` |
 | `clinvar_variants` (cumulative) | ClinVar E-utilities, variant records by creation date | `scripts/update_clinvar.py` |
@@ -43,7 +45,9 @@ Each run fetches missing months from `backfill_start` and refetches the last
 `refresh_months` (indexing lags, so recent months grow).
 
 Metrics with `"kind": "cumulative"` in `config.json` store a running total
-instead of a monthly count (plots and `index.html` handle both).
+instead of a monthly count. Metrics with `"kind": "level"` store a measured
+value (a price), with rows only for the months the source reports; they are
+drawn as one line on a log scale. Plots and `index.html` handle all three.
 
 ## Using the data
 
@@ -63,6 +67,8 @@ Stable URLs, fetchable from anywhere:
 pip install -r requirements.txt
 NCBI_API_KEY=... python scripts/update_pubmed.py   # key optional, raises rate limit
 python scripts/update_sra.py
+python scripts/update_sra_size.py
+python scripts/update_sequencing_cost.py
 python scripts/update_clinicaltrials.py
 python scripts/update_fda_gene_therapies.py
 python scripts/update_fda_companion_diagnostics.py
@@ -84,6 +90,13 @@ update scripts, regenerates plots, and commits. Optional secret: `NCBI_API_KEY`.
 - FDA gene therapies: 5 early products have approval dates hard-coded in the
   script (FDA archives old letters behind a JS wall). Provenance caches in
   `data/fda_*_products.csv` / `data/fda_*_rows.csv`.
+- `sra_bases` / `sra_bytes` stop at 2024-02: NCBI has not refreshed its SRA
+  growth CSV since then. The script picks up new rows if NCBI resumes.
+- `sequencing_cost_*` stop at 2022-05, NHGRI's last data point. Published
+  prices since then are tracked separately, with sources, in
+  [databio/seqcosts](https://github.com/databio/seqcosts)
+  (`data/reported_wgs_costs.csv`); they are AI-researched, so they do not
+  belong in this repo.
 - ClinVar counts are by record creation date, so deleted/merged variants are
   not counted retrospectively (early years read lower than contemporaneous
   ClinVar reports).

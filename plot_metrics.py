@@ -5,7 +5,9 @@
   python plot_metrics.py --summary  # also plots/{light,dark}/summary.{png,svg}
 
 Each plot shows monthly values (bars, faint) and a 12-month rolling mean (line),
-plus a cumulative-total panel. Reveal.js slides use the dark versions.
+plus a cumulative-total panel. A kind="level" metric (a measured value such as
+a price) gets one line on a log scale instead. Reveal.js slides use the dark
+versions.
 """
 import argparse
 import json
@@ -30,10 +32,13 @@ THEMES = {
 def load(name: str) -> pd.DataFrame:
     """Load a metric. kind="monthly" (default): value is a per-month count and
     we derive rolling mean + cumulative. kind="cumulative": value is already a
-    running total; the monthly panel shows the month-over-month increment."""
+    running total; the monthly panel shows the month-over-month increment.
+    kind="level": value is a measurement at that date; nothing is derived."""
     meta = CFG["metrics"][name]
     df = pd.read_csv(DATA / f"{name}.csv", parse_dates=["date"])
     df = df.sort_values("date").reset_index(drop=True)
+    if meta.get("kind") == "level":
+        return df
     if meta.get("kind") == "cumulative":
         df["cumulative"] = df["value"]
         df["value"] = df["cumulative"].diff().fillna(df["cumulative"]).clip(lower=0)
@@ -58,6 +63,13 @@ def style(ax, t):
 
 
 def draw(ax, df, meta, t, cumulative=False):
+    if meta.get("kind") == "level":
+        ax.plot(df["date"], df["value"], color=t["line"], lw=2)
+        ax.set_yscale("log")
+        ax.set_ylabel(meta["unit"])
+        ax.set_xlim(df["date"].min(), df["date"].max())
+        style(ax, t)
+        return
     if cumulative:
         ax.plot(df["date"], df["cumulative"], color=t["line"], lw=2)
         ax.fill_between(df["date"], df["cumulative"], color=t["line"], alpha=0.15)
@@ -79,11 +91,18 @@ def draw(ax, df, meta, t, cumulative=False):
 def plot_metric(name, meta, theme):
     t = THEMES[theme]
     df = load(name)
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2))
+    level = meta.get("kind") == "level"
+    fig, axes = plt.subplots(1, 1 if level else 2, figsize=(5 if level else 10, 3.2), squeeze=False)
+    axes = axes[0]
     fig.patch.set_alpha(0 if t["bg"] == "none" else 1)
     if t["bg"] != "none":
         fig.patch.set_facecolor(t["bg"])
     draw(axes[0], df, meta, t)
+    if level:
+        axes[0].set_title(meta["title"], loc="left", fontsize=11)
+        fig.tight_layout()
+        save(fig, theme, name)
+        return
     draw(axes[1], df, meta, t, cumulative=True)
     axes[0].set_title(meta["title"], loc="left", fontsize=11)
     axes[1].set_title("Cumulative", loc="left", fontsize=11)
